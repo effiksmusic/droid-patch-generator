@@ -12,18 +12,18 @@ Same sequencer, fewer limits:
 - one set of presets for all tracks, which saves a lot of RAM
 - fixed button layout that no longer shifts when features change
  -extra presets: Less RAM and 8 Tracks
-- the S/E button shows "Start/End" on the display
-- the generated patch is smaller: inputs left at their default value are left out, and mixers that only add two inputs are written as copy circuits
+- **NEW:** the S/E button shows "Start/End" on the display
+- **NEW:** the generated patch is smaller: inputs left at their default value are left out, and mixers that only add two inputs are written as copy circuits
 
 ### effiksmusic Sequencer — what it adds on top of Advanced
 
 - root note sequencer on the faders of the performance menu, playing root note and scale as a sequence into every track, optionally out via MIDI
 - four track algorithmic drum sequencer on a B32 and an E4 of their own
-- one melodic track can play four voice chords, with its second fader layer controlling the harmonic shift (not together with "just extra gate" for the velocity, which uses that layer)
+- one melodic track can play four voice chords, with its second fader layer controlling the harmonic shift **NEW:** (not together with "just extra gate" for the velocity, which uses that layer)
 - velocity routed per track: CV output, MIDI, or nowhere
 - fewer display texts inside the tracks, to save RAM
-- TBR and ARP still show their state on the display with fewer display texts
-- holding CTRL shows the mute state on the track buttons like in the drum part: LED on = track plays, off = muted
+- **NEW:** TBR and ARP still show their state on the display with fewer display texts
+- **NEW:** holding CTRL shows the mute state on the track buttons like in the drum part: LED on = track plays, off = muted
 - the two lucky functions on separate buttons
 - a default sequence length that leaves the longer pages reachable
 
