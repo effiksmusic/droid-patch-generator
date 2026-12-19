@@ -460,6 +460,26 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "number": (0, 4),
         },
         {
+            "name" : "dacc1",
+            "title" : "Accent output of drum track 1",
+        },
+        {
+            "name" : "dacc2",
+            "title" : "Accent output of drum track 2",
+        },
+        {
+            "name" : "dacc3",
+            "title" : "Accent output of drum track 3",
+        },
+        {
+            "name" : "dacc4",
+            "title" : "Accent output of drum track 4",
+        },
+        {
+            "name" : "drumclk",
+            "title" : "Jacks of switched off accents output the unswung clock",
+        },
+        {
             "name" : "rootseq",
             "title" : "Root note sequencer (root note and scale as a sequence)",
         },
@@ -800,7 +820,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
             "globpresets" : False, "defsteps" : 0, "drums" : 0,
             "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
         }
     },
     {
@@ -830,7 +851,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
             "globpresets" : False, "defsteps" : 0, "drums" : 0,
             "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
         }
     },
     {
@@ -860,7 +882,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : True, "rsout" : "off", "rschan" : 16, "keeppage" : True,
             "globpresets" : True, "defsteps" : 8, "drums" : 4,
             "lessdisplay" : True, "luckybase" : True, "lucky2" : True,
-            "tbron" : True, "chordtrack" : 0, "chordvoices" : 4,
+            "tbron" : True, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : True, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : False, "dacc2" : False, "dacc3" : True, "dacc4" : False, "drumclk" : True,
         }
     },
     {
@@ -890,7 +913,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : True, "rsout" : "off", "rschan" : 16, "keeppage" : True,
             "globpresets" : True, "defsteps" : 8, "drums" : 4,
             "lessdisplay" : True, "luckybase" : True, "lucky2" : True,
-            "tbron" : True, "chordtrack" : 3, "chordvoices" : 4,
+            "tbron" : True, "chordtrack" : 3, "chordvoices" : 4,            "tbron" : True, "chordtrack" : 3, "chordvoices" : 4,
+            "dacc1" : False, "dacc2" : False, "dacc3" : True, "dacc4" : False, "drumclk" : True,
         }
     },
     {
@@ -920,7 +944,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
             "globpresets" : False, "defsteps" : 0, "drums" : 0,
             "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
         }
     },
     {
@@ -950,7 +975,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
             "globpresets" : False, "defsteps" : 0, "drums" : 0,
             "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
         }
     },
     {
@@ -980,7 +1006,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
             "globpresets" : False, "defsteps" : 0, "drums" : 0,
             "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
         }
     },
     {
@@ -1010,7 +1037,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
             "globpresets" : False, "defsteps" : 0, "drums" : 0,
             "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
         }
     },
     ],
@@ -1693,6 +1721,7 @@ def drum_track(track):
 # on the even one right below it.
 def drum_gate_pair(track):
     free = ios["gateinouts"]
+    accent = arguments["dacc%d" % track]
     for jack in sorted(free, key=gate_jack_number):
         number = gate_jack_number(jack)
         if number[1] % 2 == 0:
@@ -1701,18 +1730,24 @@ def drum_gate_pair(track):
         if partner in free:
             free.remove(jack)
             free.remove(partner)
-            return (
-                add_label(jack, "Drum %d" % track,
-                          "Trigger of drum track %d" % track),
-                add_label(partner, "Accent %d" % track,
-                          "Accent of drum track %d" % track))
+            trigger = add_label(jack, "Drum %d" % track,
+                                "Trigger of drum track %d" % track)
+            if accent:
+                return ( trigger,
+                         add_label(partner, "Accent %d" % track,
+                                   "Accent of drum track %d" % track) )
+            drum_spare_jacks.append(( track, partner ))
+            return ( trigger, None )
 
     # No pair of G8 jacks left, so take whatever is free
     return (
         get_gate_output("Drum %d" % track,
                         "Trigger of drum track %d" % track),
         get_gate_output("Accent %d" % track,
-                        "Accent of drum track %d" % track))
+                        "Accent of drum track %d" % track) if accent else None)
+
+# Jacks of switched off accents. With "drumclk" they output the clock.
+drum_spare_jacks = []
 
 # Controller and jack number of a register like "G2.5"
 def gate_jack_number(jack):
@@ -1751,10 +1786,26 @@ def drum_outputs():
             ( "output", trigger ),
         ], "Trigger output of drum track %d" % track)
 
-        patch += circuit("copy", [
+        # All drum sequencers are built the same. Without an accent jack
+        # the copy has no output, which keeps the accent cable in use.
+        accent_copy = circuit("copy", [
             ( "input", "_D%d_ACCENT * _D%d_MUTE" % (track, track) ),
-            ( "output", accent ),
-        ], "Accent output of drum track %d" % track)
+        ] + ([ ( "output", accent ) ] if accent else []),
+            "Accent output of drum track %d" % track)
+        if not accent:
+            accent_copy = accent_copy[:-1] + "#    output = (accent off)\n\n"
+        patch += accent_copy
+
+    for number, ( track, jack ) in enumerate(drum_spare_jacks, 1):
+        if arguments["drumclk"]:
+            patch += circuit("copy", [
+                ( "input", drum_clock() ),
+                ( "output", add_label(jack, "UClk %d" % number,
+                                      "Unswung clock") ),
+            ], "Unswung clock at " + jack)
+        else:
+            ios["gateinouts"].append(jack)
+    drum_spare_jacks.clear()
 
     return patch
 
