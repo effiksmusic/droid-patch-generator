@@ -423,6 +423,11 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "number" : (1, 8),
         },
         {
+            "name" : "arpstart",
+            "title" : "Arpeggio pitch range after power-on (semitones, encoders only)",
+            "number": (0, 48),
+        },
+        {
             "name" : "defsteps",
             "title" : "Default number of steps after clear (0 = all of them)",
             "number": (0, 32),
@@ -461,23 +466,23 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
         },
         {
             "name" : "dacc1",
-            "title" : "Accent output of drum track 1",
+            "title" : "Drum track 1: accent output (if off, its jack is free for the clock or other uses)",
         },
         {
             "name" : "dacc2",
-            "title" : "Accent output of drum track 2",
+            "title" : "Drum track 2: accent output (if off, its jack is free for the clock or other uses)",
         },
         {
             "name" : "dacc3",
-            "title" : "Accent output of drum track 3",
+            "title" : "Drum track 3: accent output (if off, its jack is free for the clock or other uses)",
         },
         {
             "name" : "dacc4",
-            "title" : "Accent output of drum track 4",
+            "title" : "Drum track 4: accent output (if off, its jack is free for the clock or other uses)",
         },
         {
             "name" : "drumclk",
-            "title" : "Jacks of switched off accents output the unswung clock",
+            "title" : "When accent is off, use jack for a copy of the clock",
         },
         {
             "name" : "rootseq",
@@ -794,68 +799,6 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
     ],
     "presets" : [
     {
-        "name" : "default",
-        "title" : "Moto Kit (until 2025)",
-        "parameters" : {
-            "m"        : "master18", "c"        : "m4"    , "nc"       : "2"     , "cn"       : "p"     , "dcon" : False,
-            "g8"       : 0         , "tracks"   : 4       , "steps"    : "16"    , "t1out"    : "trs1"  ,
-            "t2out"    : "trs2"    , "t3out"    : "usb"   , "t4out"    : "usb"   , "t5out"    : "cvgate",
-            "t6out"    : "cvgate"  , "t7out"    : "cvgate", "t8out"    : "cvgate",
-            "t1velo" : "cv", "t2velo" : "cv", "t3velo" : "cv", "t4velo" : "cv",
-            "t5velo" : "cv", "t6velo" : "cv", "t7velo" : "cv", "t8velo" : "cv", "t1chan"   : 1       ,
-            "t2chan"   : 2         , "t3chan"   : 3       , "t4chan"   : 4       , "t5chan"   : 5       ,
-            "t6chan"   : 6         , "t7chan"   : 7       , "t8chan"   : 8       , "velo"     : "v"     ,
-            "midiinclk" : "all"    , "midiinscale" : "trs1", "midioutclk" : "off",
-            "velomin"  : 1000      , "velomax"  : 10000   ,
-            "randpitch": True      , "randgate" : True    , "skiprep"  : True    , "gl"       : True    ,
-            "ratchets" : True      , "range"    : True    , "par"      : False   , "pss"      : False   ,
-            "poct"     : True      , "pdt"      : True    , "pact"     : False   , "ppat"     : False   ,
-            "pcdeven"  : False     , "pcdodd"   : False   , "presets"  : 3       , "intclk"   : True    ,
-            "arp"      : True      , "ssb"      : True    , "tbr"      : True    , "act"      : True    ,
-            "form"     : True      , "bq"       : True    , "rb"       : True    , "lucky"    : True    ,
-            "clear"    : True      , "copy"     : "dual"  , "inv"      : True    , "sinflink" : "off"   ,
-            "clockin"  : True      , "resetin"  : True    , "clockout" : False   , "runclock" : False   ,
-            "resetout" : False     , "sos1"     : False   , "dualout"  : 4       , "divclock" : False   ,
-            "runningin" : False  , "defgate"  : "0", "tuner" : False, "syncsec" : False,
-            "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
-            "globpresets" : False, "defsteps" : 0, "drums" : 0,
-            "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
-            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
-        }
-    },
-    {
-        "name" : "default2",
-        "title" : "Moto Kit 2 (from 2026)",
-        "parameters" : {
-            "m"        : "master18", "c"        : "m4"    , "nc"       : "2"     , "cn"       : "d"     , "dcon" : False,
-            "g8"       : 0         , "tracks"   : 4       , "steps"    : "16"    , "t1out"    : "trs1"  ,
-            "t2out"    : "trs2"    , "t3out"    : "usb"   , "t4out"    : "usb"   , "t5out"    : "cvgate",
-            "t6out"    : "cvgate"  , "t7out"    : "cvgate", "t8out"    : "cvgate",
-            "t1velo" : "cv", "t2velo" : "cv", "t3velo" : "cv", "t4velo" : "cv",
-            "t5velo" : "cv", "t6velo" : "cv", "t7velo" : "cv", "t8velo" : "cv", "t1chan"   : 1       ,
-            "t2chan"   : 2         , "t3chan"   : 3       , "t4chan"   : 4       , "t5chan"   : 5       ,
-            "t6chan"   : 6         , "t7chan"   : 7       , "t8chan"   : 8       , "velo"     : "v"     ,
-            "midiinclk" : "all"    , "midiinscale" : "trs1", "midioutclk" : "off",
-            "velomin"  : 1000      , "velomax"  : 10000   ,
-            "randpitch": True      , "randgate" : True    , "skiprep"  : True    , "gl"       : True    ,
-            "ratchets" : True      , "range"    : True    , "par"      : False   , "pss"      : False   ,
-            "poct"     : True      , "pdt"      : True    , "pact"     : False   , "ppat"     : False   ,
-            "pcdeven"  : False     , "pcdodd"   : False   , "presets"  : 3       , "intclk"   : True    ,
-            "arp"      : True      , "ssb"      : True    , "tbr"      : True    , "act"      : True    ,
-            "form"     : True      , "bq"       : True    , "rb"       : True    , "lucky"    : True    ,
-            "clear"    : True      , "copy"     : "dual"   , "inv"      : True    , "sinflink" : "off"   ,
-            "clockin"  : True      , "resetin"  : True    , "clockout" : False   , "runclock" : False   ,
-            "resetout" : False     , "sos1"     : False   , "dualout"  : 4       , "divclock" : False   ,
-            "runningin" : False    , "defgate"  : "0", "tuner" : False, "syncsec" : False,
-            "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
-            "globpresets" : False, "defsteps" : 0, "drums" : 0,
-            "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
-            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
-        }
-    },
-    {
         "name" : "effiks",
         "title" : "effiksmusic's live setup",
         "parameters" : {
@@ -882,8 +825,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : True, "rsout" : "off", "rschan" : 16, "keeppage" : True,
             "globpresets" : True, "defsteps" : 8, "drums" : 4,
             "lessdisplay" : True, "luckybase" : True, "lucky2" : True,
-            "tbron" : True, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : True, "chordtrack" : 0, "chordvoices" : 4,
-            "dacc1" : False, "dacc2" : False, "dacc3" : True, "dacc4" : False, "drumclk" : True,
+            "tbron" : True, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : False, "drumclk" : True, "arpstart" : 0,
         }
     },
     {
@@ -913,8 +856,70 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : True, "rsout" : "off", "rschan" : 16, "keeppage" : True,
             "globpresets" : True, "defsteps" : 8, "drums" : 4,
             "lessdisplay" : True, "luckybase" : True, "lucky2" : True,
-            "tbron" : True, "chordtrack" : 3, "chordvoices" : 4,            "tbron" : True, "chordtrack" : 3, "chordvoices" : 4,
-            "dacc1" : False, "dacc2" : False, "dacc3" : True, "dacc4" : False, "drumclk" : True,
+            "tbron" : True, "chordtrack" : 3, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : False, "drumclk" : True, "arpstart" : 0,
+        }
+    },
+    {
+        "name" : "default",
+        "title" : "Moto Kit (until 2025)",
+        "parameters" : {
+            "m"        : "master18", "c"        : "m4"    , "nc"       : "2"     , "cn"       : "p"     , "dcon" : False,
+            "g8"       : 0         , "tracks"   : 4       , "steps"    : "16"    , "t1out"    : "trs1"  ,
+            "t2out"    : "trs2"    , "t3out"    : "usb"   , "t4out"    : "usb"   , "t5out"    : "cvgate",
+            "t6out"    : "cvgate"  , "t7out"    : "cvgate", "t8out"    : "cvgate",
+            "t1velo" : "cv", "t2velo" : "cv", "t3velo" : "cv", "t4velo" : "cv",
+            "t5velo" : "cv", "t6velo" : "cv", "t7velo" : "cv", "t8velo" : "cv", "t1chan"   : 1       ,
+            "t2chan"   : 2         , "t3chan"   : 3       , "t4chan"   : 4       , "t5chan"   : 5       ,
+            "t6chan"   : 6         , "t7chan"   : 7       , "t8chan"   : 8       , "velo"     : "v"     ,
+            "midiinclk" : "all"    , "midiinscale" : "trs1", "midioutclk" : "off",
+            "velomin"  : 1000      , "velomax"  : 10000   ,
+            "randpitch": True      , "randgate" : True    , "skiprep"  : True    , "gl"       : True    ,
+            "ratchets" : True      , "range"    : True    , "par"      : False   , "pss"      : False   ,
+            "poct"     : True      , "pdt"      : True    , "pact"     : False   , "ppat"     : False   ,
+            "pcdeven"  : False     , "pcdodd"   : False   , "presets"  : 3       , "intclk"   : True    ,
+            "arp"      : True      , "ssb"      : True    , "tbr"      : True    , "act"      : True    ,
+            "form"     : True      , "bq"       : True    , "rb"       : True    , "lucky"    : True    ,
+            "clear"    : True      , "copy"     : "dual"  , "inv"      : True    , "sinflink" : "off"   ,
+            "clockin"  : True      , "resetin"  : True    , "clockout" : False   , "runclock" : False   ,
+            "resetout" : False     , "sos1"     : False   , "dualout"  : 4       , "divclock" : False   ,
+            "runningin" : False  , "defgate"  : "0", "tuner" : False, "syncsec" : False,
+            "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
+            "globpresets" : False, "defsteps" : 0, "drums" : 0,
+            "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False, "arpstart" : 24,
+        }
+    },
+    {
+        "name" : "default2",
+        "title" : "Moto Kit 2 (from 2026)",
+        "parameters" : {
+            "m"        : "master18", "c"        : "m4"    , "nc"       : "2"     , "cn"       : "d"     , "dcon" : False,
+            "g8"       : 0         , "tracks"   : 4       , "steps"    : "16"    , "t1out"    : "trs1"  ,
+            "t2out"    : "trs2"    , "t3out"    : "usb"   , "t4out"    : "usb"   , "t5out"    : "cvgate",
+            "t6out"    : "cvgate"  , "t7out"    : "cvgate", "t8out"    : "cvgate",
+            "t1velo" : "cv", "t2velo" : "cv", "t3velo" : "cv", "t4velo" : "cv",
+            "t5velo" : "cv", "t6velo" : "cv", "t7velo" : "cv", "t8velo" : "cv", "t1chan"   : 1       ,
+            "t2chan"   : 2         , "t3chan"   : 3       , "t4chan"   : 4       , "t5chan"   : 5       ,
+            "t6chan"   : 6         , "t7chan"   : 7       , "t8chan"   : 8       , "velo"     : "v"     ,
+            "midiinclk" : "all"    , "midiinscale" : "trs1", "midioutclk" : "off",
+            "velomin"  : 1000      , "velomax"  : 10000   ,
+            "randpitch": True      , "randgate" : True    , "skiprep"  : True    , "gl"       : True    ,
+            "ratchets" : True      , "range"    : True    , "par"      : False   , "pss"      : False   ,
+            "poct"     : True      , "pdt"      : True    , "pact"     : False   , "ppat"     : False   ,
+            "pcdeven"  : False     , "pcdodd"   : False   , "presets"  : 3       , "intclk"   : True    ,
+            "arp"      : True      , "ssb"      : True    , "tbr"      : True    , "act"      : True    ,
+            "form"     : True      , "bq"       : True    , "rb"       : True    , "lucky"    : True    ,
+            "clear"    : True      , "copy"     : "dual"   , "inv"      : True    , "sinflink" : "off"   ,
+            "clockin"  : True      , "resetin"  : True    , "clockout" : False   , "runclock" : False   ,
+            "resetout" : False     , "sos1"     : False   , "dualout"  : 4       , "divclock" : False   ,
+            "runningin" : False    , "defgate"  : "0", "tuner" : False, "syncsec" : False,
+            "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
+            "globpresets" : False, "defsteps" : 0, "drums" : 0,
+            "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False, "arpstart" : 24,
         }
     },
     {
@@ -944,8 +949,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
             "globpresets" : False, "defsteps" : 0, "drums" : 0,
             "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
-            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False, "arpstart" : 24,
         }
     },
     {
@@ -975,8 +980,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
             "globpresets" : False, "defsteps" : 0, "drums" : 0,
             "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
-            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False, "arpstart" : 24,
         }
     },
     {
@@ -1006,8 +1011,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
             "globpresets" : False, "defsteps" : 0, "drums" : 0,
             "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
-            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False, "arpstart" : 24,
         }
     },
     {
@@ -1037,8 +1042,8 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "rootseq" : False, "rsout" : "off", "rschan" : 16, "keeppage" : False,
             "globpresets" : False, "defsteps" : 0, "drums" : 0,
             "lessdisplay" : False, "luckybase" : False, "lucky2" : False,
-            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
-            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False,
+            "tbron" : False, "chordtrack" : 0, "chordvoices" : 4,
+            "dacc1" : True, "dacc2" : True, "dacc3" : True, "dacc4" : True, "drumclk" : False, "arpstart" : 24,
         }
     },
     ],
@@ -1796,13 +1801,12 @@ def drum_outputs():
             accent_copy = accent_copy[:-1] + "#    output = (accent off)\n\n"
         patch += accent_copy
 
-    for number, ( track, jack ) in enumerate(drum_spare_jacks, 1):
+    for track, jack in drum_spare_jacks:
         if arguments["drumclk"]:
             patch += circuit("copy", [
                 ( "input", drum_clock() ),
-                ( "output", add_label(jack, "UClk %d" % number,
-                                      "Unswung clock") ),
-            ], "Unswung clock at " + jack)
+                ( "output", add_label(jack, "Clk", "Clock") ),
+            ], "Copy of the unswung clock at the free accent jack of drum track %d" % track)
         else:
             ios["gateinouts"].append(jack)
     drum_spare_jacks.clear()
@@ -4881,7 +4885,7 @@ def track_arpeggiator(track):
             ( "header", '"Arp pitch range"' ),
             ( "color", 0.4 ),
             ( "discrete", 49 ), # semitones
-            ( "startvalue", 24 ),
+            ( "startvalue", arguments["arpstart"] ),
             ( "sensivity", 4 ),
             ( "output", "_T%d_ARP_RANGE" % track ),
         ], "Encoder for pitch range of arpeggiator" )
@@ -5526,7 +5530,7 @@ def section_cv_outputs():
         patch += circuit("copy", [
             ( "input", "_CLOCK" ),
             ( "output", gate_outputs["clock"] ),
-        ], "Output the steady clock at " + gate_outputs["clock"])
+        ], "Output the steady clock")
 
     if arguments["runclock"]:
         if have_running():
@@ -5537,7 +5541,7 @@ def section_cv_outputs():
         patch += circuit("copy", [
             ( "input", inp ),
             ( "output", gate_outputs["runclock"] ),
-        ], "Output the clock at " + gate_outputs["runclock"])
+        ], "Output the clock while running")
 
     if arguments["divclock"]:
         patch += circuit("clocktool", [
@@ -5550,7 +5554,7 @@ def section_cv_outputs():
         patch += circuit("copy", [
             ( "input", "_RESET" ),
             ( "output",  gate_outputs["reset"] ),
-        ], "Output the reset signal at " + gate_outputs["reset"])
+        ], "Output the reset signal")
 
     if patch:
         patch = section_header("Analog clock output") + patch

@@ -20,6 +20,7 @@ Same sequencer, fewer limits:
 - root note sequencer on the faders of the performance menu, playing root note and scale as a sequence into every track, optionally out via MIDI
 - four track algorithmic drum sequencer on a B32 and an E4 of their own
 - **NEW in 1.2:** the accent output of each drum track can be switched off; the freed G8 jacks then output copies of the unswung clock (set up in the presets `effiks` and `effikschords`)
+- **NEW in 1.3:** in the presets `effiks` and `effikschords` only the accent of drum 4 is off (its jack outputs the clock), the arpeggio pitch range starts at 0 (new option `arpstart`), and both presets come first in the list; generated comments no longer name jacks, so controllers can be moved in the Forge without stale register names
 - one melodic track can play four voice chords, with its second fader layer controlling the harmonic shift **NEW:** (not together with "just extra gate" for the velocity, which uses that layer)
 - velocity routed per track: CV output, MIDI, or nowhere
 - fewer display texts inside the tracks, to save RAM

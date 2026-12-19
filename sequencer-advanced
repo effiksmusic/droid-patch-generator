@@ -4021,7 +4021,7 @@ def section_cv_outputs():
         patch += circuit("copy", [
             ( "input", "_CLOCK" ),
             ( "output", gate_outputs["clock"] ),
-        ], "Output the steady clock at " + gate_outputs["clock"])
+        ], "Output the steady clock")
 
     if arguments["runclock"]:
         if have_running():
@@ -4032,7 +4032,7 @@ def section_cv_outputs():
         patch += circuit("copy", [
             ( "input", inp ),
             ( "output", gate_outputs["runclock"] ),
-        ], "Output the clock at " + gate_outputs["runclock"])
+        ], "Output the clock while running")
 
     if arguments["divclock"]:
         patch += circuit("clocktool", [
@@ -4045,7 +4045,7 @@ def section_cv_outputs():
         patch += circuit("copy", [
             ( "input", "_RESET" ),
             ( "output",  gate_outputs["reset"] ),
-        ], "Output the reset signal at " + gate_outputs["reset"])
+        ], "Output the reset signal")
 
     if patch:
         patch = section_header("Analog clock output") + patch
