@@ -3,6 +3,65 @@
 from pg import *
 import sys
 
+# Saves RAM: every patched input costs memory, also if it is set to the
+# value it has when left out. These are the inputs whose default (from
+# circuits.json) the generator writes explicitly in many places.
+_pg_circuit = circuit
+_DEFAULT_INPUTS = {
+    ( "button", "startvalue" ):      ( "0", ),
+    ( "motorfader", "startvalue" ):  ( "0", ),
+    ( "encoder", "startvalue" ):     ( "0", ),
+    ( "ifequal", "else" ):           ( "0", ),
+    ( "multicompare", "else" ):      ( "0", "0.0" ),
+    ( "motoquencer", "linktonext" ): ( "0", ),
+    ( "encoquencer", "linktonext" ): ( "0", ),
+    ( "motorfader", "notches" ):     ( "0", ),
+    ( "motoquencer", "cvnotches" ):  ( "0", ),
+    ( "encoquencer", "cvnotches" ):  ( "0", ),
+    ( "buttongroup", "minactive" ):  ( "1", ),
+    ( "lfo", "bipolar" ):            ( "0", ),
+    ( "motoquencer", "cvbase" ):     ( "0", ),
+    ( "encoquencer", "cvbase" ):     ( "0", ),
+    ( "motoquencer", "defaultcv" ):  ( "0", ),
+    ( "encoquencer", "defaultcv" ):  ( "0", ),
+    ( "display", "linger" ):         ( "0.01", ),
+    ( "ifequal", "ifequal" ):                ( "1", ),
+    ( "ifequal", "input2" ):                 ( "1", ),
+    ( "encoder", "encoder" ):                ( "1", ),
+    ( "motorfader", "fader" ):               ( "1", ),
+    ( "clocktool", "divide" ):               ( "1", ),
+    ( "buttongroup", "maxactive" ):          ( "1", ),
+    ( "unusedfaders", "firstfader" ):        ( "1", ),
+    ( "motoquencer", "holdcv" ):             ( "1", ),
+    ( "encoquencer", "holdcv" ):             ( "1", ),
+    ( "midiout", "channel" ):                ( "1", ),
+}
+
+# A mixer that only adds two inputs is a smaller [copy] with "A + B". That
+# needs at most two terms, and a product only as the first one.
+def _mixer_as_copy(params):
+    p = dict(params)
+    if len(params) != 3 or set(p) != { "input1", "input2", "output" }:
+        return None
+    terms = []
+    for key in ( "input1", "input2" ):
+        parts = str(p[key]).split(" + ")
+        terms += [ t.strip() for t in parts ]
+    if len(terms) > 2 or any("-" in t or '"' in t for t in terms) \
+       or sum("*" in t for t in terms) > 1:
+        return None
+    terms.sort(key=lambda t: "*" not in t)
+    return [ ( "input", " + ".join(terms) ), ( "output", p["output"] ) ]
+
+def circuit(name, params, comment=""):
+    if name == "mixer":
+        as_copy = _mixer_as_copy(params)
+        if as_copy:
+            name, params = "copy", as_copy
+    params = [ ( p, v ) for p, v in params
+               if str(v) not in _DEFAULT_INPUTS.get(( name, p ), ()) ]
+    return _pg_circuit(name, params, comment)
+
 # This is a patch generator for a motorfader sequencer
 # - The Droid user manual contains a chapter about it.
 # - The circuits have comments on how the patch works.
@@ -170,10 +229,6 @@ DRUM_PATTERNS = [
 
 # Value of _GLOBAL_FADER_SELECTION while the root sequencer is edited
 RS_MENU                     = 96
-
-# Lowest value and range of the layer that carries the harmonic shift
-CHORD_LAYER_BASE            = 0
-CHORD_LAYER_RANGE           = 1    # 1 means 10 V
 
 # Value of _GLOBAL_FADER_SELECTION for the parameters of the root
 # sequencer. They are reached with the TRK button while the root
@@ -993,6 +1048,12 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
 clock_sources = []
 
 def create_patch():
+    if arguments["velo"] == "g" and 1 <= arguments["chordtrack"] <= arguments["tracks"]:
+        bail_out("The chord track needs the second layer of its faders for "
+                 "the harmonic shift, but \"Just extra gate\" uses that "
+                 "layer as a gate. Choose another velocity setting or "
+                 "switch off the chord track.")
+
     controllers = patch_controllers()
 
     collect_ios()
@@ -1251,24 +1312,18 @@ def section_selectat_numbers():
             ( "output", "_T%d_SELECTAT" % track ),
         ], "Number of the section of track %d" % track)
 
-        # The chord track needs eight notches on its second layer for
-        # the harmonic shift. Putting that into a cable keeps all track
-        # sections identical - but only where that layer exists.
-        if has_velocity_layer(track) and arguments["velo"] != "g":
+        if layer_cables() and has_velocity_layer(track):
+            # Only the chord track differs here (notched layer, other
+            # default). A cable keeps all track sections identical.
+            if arguments["velo"] != "g":
+                patch += circuit("copy", [
+                    ( "input", 8 if is_chord_track(track) else 0 ),
+                    ( "output", "_T%d_CVNOTCHES" % track ),
+                ], "Notches of the second layer of track %d" % track)
             patch += circuit("copy", [
-                ( "input", 8 if is_chord_track(track) else 0 ),
-                ( "output", "_T%d_CVNOTCHES" % track ),
-            ], "Notches of the second layer of track %d" % track)
-
-            base, span = second_layer_range(track)
-            patch += circuit("copy", [
-                ( "input", base ),
-                ( "output", "_T%d_LAYER_BASE" % track ),
-            ], "Lowest value of the second layer of track %d" % track)
-            patch += circuit("copy", [
-                ( "input", span ),
-                ( "output", "_T%d_LAYER_RANGE" % track ),
-            ], "Range of the second layer of track %d" % track)
+                ( "input", layer_default(track) ),
+                ( "output", "_T%d_LAYER_DEFAULT" % track ),
+            ], "Default value of the second layer of track %d" % track)
     return patch
 
 
@@ -1753,16 +1808,12 @@ def has_velocity_layer(track):
     # falls back to it if the chosen one is not available here.
     return True
 
-# Lowest value and range of the second sequencer layer. A normal track
-# uses the velocity range from the patch generator, the chord track
-# needs plain numbers for the harmonic shift.
+# Lowest value and range of the second sequencer layer, from the velocity
+# range of the patch generator. The notched chord layer ignores both.
 def second_layer_range(track):
-    if is_chord_track(track):
-        return ( CHORD_LAYER_BASE, CHORD_LAYER_RANGE )
-    else:
-        return ( "%.3fV" % (arguments["velomin"] * 0.001),
-                 "%.3fV" % ((arguments["velomax"] - arguments["velomin"])
-                            * 0.001) )
+    return ( "%.3fV" % (arguments["velomin"] * 0.001),
+             "%.3fV" % ((arguments["velomax"] - arguments["velomin"])
+                        * 0.001) )
 
 # Does the velocity of this track get a CV output? "MIDI only" cannot
 # apply to a track that does not send MIDI, so there it falls back to
@@ -1853,7 +1904,7 @@ def section_root_sequencer():
             ( "inputgate", "L%s" % rs_menu_button ),
             ( "outputtrigger", "_RS_SELECTED" ),
         ], "Trigger at the moment the root sequencer is selected")
-        patch += display_event("_RS_SELECTED", "Root Seq")
+        patch += display_event("_RS_SELECTED", "Root Seq", fontsize=2)
 
     patch += circuit("clocktool", [
         ( "clock", "_CLOCK" ),
@@ -1941,7 +1992,7 @@ def section_root_sequencer():
         ( "cvnotches", 12 ),
         ( "cvbase", 0 ),
         ( "cvrange", 1 ),   # 1 means 10 V
-        ( "defaultcv", "%.4f" % (RS_DEFAULT_SCALE / 11.0) ),
+        ( "defaultcv", RS_DEFAULT_SCALE ),   # notch number
         ( "quantize", 0 ),
         ( "cvname", '"Scale offset"' ),
         ( "bulkedit", "_CONTROL" ),
@@ -2134,6 +2185,20 @@ def root_sequencer_midi_output():
         ( "activesensing", 0 ),
     ], "Send root note and scale to MIDI")
 
+# Do the second layers of the tracks need cables (synced sections and a
+# chord track)? Without a chord track all tracks use the same numbers,
+# which are then the same text in every track section.
+def layer_cables():
+    return sync_sections() and any(is_chord_track(t)
+                                   for t in range(1, arguments["tracks"] + 1))
+
+# Value of a cleared step on the second layer. On the notched chord
+# track it is a notch number (0 = no harmonic reduction), otherwise a voltage.
+def layer_default(track):
+    if is_chord_track(track) and arguments["velo"] != "g":
+        return 0
+    return "%.3fV" % ((arguments["velomax"] + arguments["velomin"]) * 0.0005)
+
 # Are the steps and menus run by E4 encoders instead of M4 motor faders?
 def use_encoders():
     return arguments["c"] == "e4"
@@ -2213,8 +2278,11 @@ def section_header(title):
     return "\n" + line + "# " + title + "\n" + line + "\n"
 
 
-def display_list_choice(choices, cable_name, text_cable="", header="", fontsize=2):
-    if skip_display_text():
+# always=True shows the text even with "lessdisplay" (used for button
+# states that the player wants to see in every setup).
+def display_list_choice(choices, cable_name, text_cable="", header="", fontsize=2,
+                        always=False):
+    if skip_display_text() and not always:
         return ""
 
     if not have_display():
@@ -2252,7 +2320,7 @@ def display_list_choice(choices, cable_name, text_cable="", header="", fontsize=
 
     return patch
 
-def display_event(cable, message):
+def display_event(cable, message, fontsize=None):
     if skip_display_text():
         return ""
 
@@ -2260,7 +2328,8 @@ def display_event(cable, message):
         return circuit("display", [
                 ( "trigger", cable ),
                 ( "text", '"%s"' % message ),
-        ], "Show a message when %s triggers" % cable )
+        ] + ([ ( "fontsize", fontsize ) ] if fontsize else []),
+        "Show a message when %s triggers" % cable )
     else:
         return ""
 
@@ -3136,6 +3205,7 @@ def section_global_buttons():
                 ( "states", 1 ),
                 ( "output", "_RANGE" )],
                 "Button for choosing between gates on/off and start/end")
+            patch += display_event("_RANGE", "Start/End")
 
     elif arguments["range"]: # no fader mode buttongroup
         patch += circuit("copy", [
@@ -3713,7 +3783,6 @@ def track_selection():
             patch += circuit("button", [
                 ( "select", "_CONTROL" ),
                 ( "button", "B" + button ),
-                ( "led", "L" + button ),
                 ( "output", "_T%d_MUTED" % track )
             ], "Mute button for track %d (same as track button)" % track)
 
@@ -3740,10 +3809,11 @@ def track_selection():
             patch += circuit("ifequal", [
                 ( "input1", "_CONTROL" ),
                 ( "input2", 1 ),
-                ( "ifequal", "_T%d_MUTED" % track ),
+                ( "ifequal", "1 - _T%d_MUTED" % track ),
                 ( "else", "_T%d_TRACKLED" % track ),
                 ( "output", "L" + button ),
-            ], "Show mute state of track while CTRL is held")
+            ], "While CTRL is held the LED is on for a playing track and "
+               "off for a muted one, like in the drum part")
 
         patch += circuit("buttongroup",
             buttongroup_params,
@@ -4023,7 +4093,7 @@ def track_section(track):
             "don't transpose",
             "transpose",
             ], "_T%d_TBR_ON" % track,
-            header = "Transpose by root")
+            header = "Transpose by root", always=True)
 
     # Lucky faders / buttons
     if have_two_lucky_buttons():
@@ -4365,7 +4435,7 @@ def track_section(track):
         # carries the harmonic shift in eight steps.
         if arguments["velo"] != "g":
             gate_params.append(( "cvnotches", "_T%d_CVNOTCHES" % track
-                                 if sync_sections() else
+                                 if layer_cables() else
                                  ( 8 if is_chord_track(track) else 0 ) ))
 
         # With synced sections and without a CV output the sequencer
@@ -4417,11 +4487,10 @@ def track_section(track):
             gate_params + \
             [
                 ( "cv", out ),
-                ( "defaultcv", "%.3fV" % ((velomax + velomin) / 2) ),
-                ( "cvbase", "_T%d_LAYER_BASE" % track if sync_sections()
-                            else second_layer_range(track)[0] ),
-                ( "cvrange", "_T%d_LAYER_RANGE" % track if sync_sections()
-                             else second_layer_range(track)[1] ),
+                ( "defaultcv", "_T%d_LAYER_DEFAULT" % track if layer_cables()
+                               else layer_default(track) ),
+                ( "cvbase", second_layer_range(track)[0] ),
+                ( "cvrange", second_layer_range(track)[1] ),
                 ( "quantize", 0 ),
                 ( "cvname", '"Velocity"' ),
                 ( "bulkedit", "_CONTROL" ),
@@ -4429,8 +4498,7 @@ def track_section(track):
             ], "Sequencer for velocity" + extra_comment )
 
         if (track_is_midi(track) or sync_sections()) \
-           and track_is_cvgate(track) \
-           and not is_chord_track(track):
+           and track_is_cvgate(track):
             # The extra gate is a gate and always needs a jack. The
             # velocity only gets one if it is not MIDI only.
             if arguments["velo"] == "g": # the CV is the extra gate
@@ -4688,7 +4756,7 @@ def track_section(track):
         if arguments["arp"]:
             patch += display_list_choice(
                [ "Sequencer", "Arpeggiator" ],
-                 "_T%d_ARP" % track)
+                 "_T%d_ARP" % track, always=True)
 
 
     return patch

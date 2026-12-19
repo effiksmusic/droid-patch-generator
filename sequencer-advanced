@@ -12,6 +12,63 @@
 from pg import *
 import sys
 
+# Saves RAM: every patched input costs memory, also if it is set to the
+# value it has when left out. These are the inputs whose default (from
+# circuits.json) the generator writes explicitly in many places.
+_pg_circuit = circuit
+_DEFAULT_INPUTS = {
+    ( "button", "startvalue" ):      ( "0", ),
+    ( "motorfader", "startvalue" ):  ( "0", ),
+    ( "encoder", "startvalue" ):     ( "0", ),
+    ( "ifequal", "else" ):           ( "0", ),
+    ( "multicompare", "else" ):      ( "0", "0.0" ),
+    ( "motoquencer", "linktonext" ): ( "0", ),
+    ( "encoquencer", "linktonext" ): ( "0", ),
+    ( "motorfader", "notches" ):     ( "0", ),
+    ( "buttongroup", "minactive" ):  ( "1", ),
+    ( "lfo", "bipolar" ):            ( "0", ),
+    ( "motoquencer", "cvbase" ):     ( "0", ),
+    ( "encoquencer", "cvbase" ):     ( "0", ),
+    ( "motoquencer", "defaultcv" ):  ( "0", ),
+    ( "encoquencer", "defaultcv" ):  ( "0", ),
+    ( "display", "linger" ):         ( "0.01", ),
+    ( "ifequal", "ifequal" ):                ( "1", ),
+    ( "ifequal", "input2" ):                 ( "1", ),
+    ( "encoder", "encoder" ):                ( "1", ),
+    ( "motorfader", "fader" ):               ( "1", ),
+    ( "clocktool", "divide" ):               ( "1", ),
+    ( "buttongroup", "maxactive" ):          ( "1", ),
+    ( "unusedfaders", "firstfader" ):        ( "1", ),
+    ( "motoquencer", "holdcv" ):             ( "1", ),
+    ( "encoquencer", "holdcv" ):             ( "1", ),
+    ( "midiout", "channel" ):                ( "1", ),
+}
+
+# A mixer that only adds two inputs is a smaller [copy] with "A + B". That
+# needs at most two terms, and a product only as the first one.
+def _mixer_as_copy(params):
+    p = dict(params)
+    if len(params) != 3 or set(p) != { "input1", "input2", "output" }:
+        return None
+    terms = []
+    for key in ( "input1", "input2" ):
+        parts = str(p[key]).split(" + ")
+        terms += [ t.strip() for t in parts ]
+    if len(terms) > 2 or any("-" in t or '"' in t for t in terms) \
+       or sum("*" in t for t in terms) > 1:
+        return None
+    terms.sort(key=lambda t: "*" not in t)
+    return [ ( "input", " + ".join(terms) ), ( "output", p["output"] ) ]
+
+def circuit(name, params, comment=""):
+    if name == "mixer":
+        as_copy = _mixer_as_copy(params)
+        if as_copy:
+            name, params = "copy", as_copy
+    params = [ ( p, v ) for p, v in params
+               if str(v) not in _DEFAULT_INPUTS.get(( name, p ), ()) ]
+    return _pg_circuit(name, params, comment)
+
 # This is a patch generator for a motorfader sequencer
 # - The Droid user manual contains a chapter about it.
 # - The circuits have comments on how the patch works.
@@ -1957,6 +2014,7 @@ def section_global_buttons():
                 ( "states", 1 ),
                 ( "output", "_RANGE" )],
                 "Button for choosing between gates on/off and start/end")
+            patch += display_event("_RANGE", "Start/End")
 
     elif arguments["range"]: # no fader mode buttongroup
         patch += circuit("copy", [
@@ -2460,7 +2518,6 @@ def track_selection():
             patch += circuit("button", [
                 ( "select", "_CONTROL" ),
                 ( "button", "B" + button ),
-                ( "led", "L" + button ),
                 ( "output", "_T%d_MUTED" % track )
             ], "Mute button for track %d (same as track button)" % track)
 
