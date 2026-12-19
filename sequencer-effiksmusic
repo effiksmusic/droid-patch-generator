@@ -243,7 +243,14 @@ RS_DIVISIONS                = [ 64, 32, 16, 8, 4, 2, 1 ]
 RS_DEFAULT_DIVISION         = 16
 
 # Scale the root sequencer starts with (7 = natural minor)
-RS_DEFAULT_SCALE            = 7
+RS_DEFAULT_SCALE            = 6
+
+# The scale of the root sequencer is added to the scale fader of the
+# tonality menu. Without MIDI in the fader starts on the default scale
+# and the sequencer adds nothing. With MIDI in the fader starts on 0
+# (MIDI sets the scale) and the sequencer carries the default scale.
+def rs_scale_default():
+    return RS_DEFAULT_SCALE if arguments["midiinscale"] != "off" else 0
 
 # Order in which the sequence steps are spread over the E4 matrix:
 # 0 = downwards, E4 by E4;  1 = left to right, row by row;
@@ -838,7 +845,7 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "t5velo" : "cv", "t6velo" : "cv", "t7velo" : "cv", "t8velo" : "cv", "t1chan"   : 1       ,
             "t2chan"   : 2         , "t3chan"   : 3       , "t4chan"   : 4       , "t5chan"   : 5       ,
             "t6chan"   : 6         , "t7chan"   : 7       , "t8chan"   : 8       , "velo"     : "v"     ,
-            "midiinclk" : "all"    , "midiinscale" : "trs1", "midioutclk" : "off",
+            "midiinclk" : "all"    , "midiinscale" : "off" , "midioutclk" : "off",
             "velomin"  : 1000      , "velomax"  : 10000   ,
             "randpitch": True      , "randgate" : True    , "skiprep"  : True    , "gl"       : True    ,
             "ratchets" : True      , "range"    : True    , "par"      : False   , "pss"      : False   ,
@@ -868,7 +875,7 @@ The sequencer supports MIDI input clock and MIDI note output if you either selec
             "t5velo" : "cv", "t6velo" : "cv", "t7velo" : "cv", "t8velo" : "cv", "t1chan"   : 1       ,
             "t2chan"   : 2         , "t3chan"   : 3       , "t4chan"   : 4       , "t5chan"   : 5       ,
             "t6chan"   : 6         , "t7chan"   : 7       , "t8chan"   : 8       , "velo"     : "v"     ,
-            "midiinclk" : "all"    , "midiinscale" : "trs1", "midioutclk" : "off",
+            "midiinclk" : "all"    , "midiinscale" : "off" , "midioutclk" : "off",
             "velomin"  : 1000      , "velomax"  : 10000   ,
             "randpitch": True      , "randgate" : True    , "skiprep"  : True    , "gl"       : True    ,
             "ratchets" : True      , "range"    : True    , "par"      : False   , "pss"      : False   ,
@@ -1992,7 +1999,7 @@ def section_root_sequencer():
         ( "cvnotches", 12 ),
         ( "cvbase", 0 ),
         ( "cvrange", 1 ),   # 1 means 10 V
-        ( "defaultcv", RS_DEFAULT_SCALE ),   # notch number
+        ( "defaultcv", rs_scale_default() ),   # notch number
         ( "quantize", 0 ),
         ( "cvname", '"Scale offset"' ),
         ( "bulkedit", "_CONTROL" ),
@@ -2013,7 +2020,7 @@ def section_root_sequencer():
             ( "input1", "_RS_ON" ),
             ( "input2", 1 ),
             ( "ifequal", "_%s_SEQ_CV" % name ),
-            ( "else", 0 ),
+            ( "else", rs_scale_default() if name == "DEGREE" else 0 ),
             ( "output", "_%s_SEQ" % name ),
         ], "Only steps with a gate change the %s" % name.lower())
 
@@ -2433,6 +2440,8 @@ def section_tonality():
     # Scale
     if arguments["midiinscale"] != "off":
         startvalue = 0
+    elif have_root_sequencer():
+        startvalue = RS_DEFAULT_SCALE
     else:
         startvalue = 7 # natural minor
     patch += fader_circuit(select + [

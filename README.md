@@ -24,6 +24,7 @@ Same sequencer, fewer limits:
 - fewer display texts inside the tracks, to save RAM
 - **NEW:** TBR and ARP still show their state on the display with fewer display texts
 - **NEW:** holding CTRL shows the mute state on the track buttons like in the drum part: LED on = track plays, off = muted
+- **NEW:** the root note sequencer starts on the scale dorian minor (6), also after CLR; the presets `effiks` and `effikschords` no longer take root note and scale via MIDI
 - the two lucky functions on separate buttons
 - a default sequence length that leaves the longer pages reachable
 
