@@ -27,7 +27,6 @@ _DEFAULT_INPUTS = {
     ( "display", "linger" ):         ( "0.01", ),
     ( "ifequal", "ifequal" ):                ( "1", ),
     ( "ifequal", "input2" ):                 ( "1", ),
-    ( "encoder", "encoder" ):                ( "1", ),
     ( "motorfader", "fader" ):               ( "1", ),
     ( "clocktool", "divide" ):               ( "1", ),
     ( "buttongroup", "maxactive" ):          ( "1", ),
@@ -2268,6 +2267,11 @@ def use_encoders():
 # Encoder numbers are counted over the whole setup, and the numeric
 # form of firstfader even counts motor faders. Register names like
 # E3.1 are unambiguous, so all encoders are addressed that way.
+# The encoder of the DB8E. The DB8E is always the first controller. A
+# bare number like 1 counts over all encoders in the setup and would point
+# elsewhere after moving controllers in the Forge, so the register is used.
+DB8E_ENCODER = "E1.1"
+
 def encoder_register(number):
     e4 = (number - 1) // 4
     return "E%d.%d" % (step_positions[e4], (number - 1) % 4 + 1)
@@ -4415,7 +4419,7 @@ def track_section(track):
 
             patch += circuit("encoder", [
                 ( "select", "_T%d_ENC_1_SELECTED" % track ),
-                ( "encoder", 1 ),
+                ( "encoder", DB8E_ENCODER ),
                 ( "header", '"Repeat shift"' ),
                 ( "color", 0.6 ),
                 ( "discrete", 15 ),
@@ -4443,7 +4447,7 @@ def track_section(track):
 
             patch += circuit("encoder", [
                 ( "select", "_T%d_ENC_2_SELECTED" % track ),
-                ( "encoder", 1 ),
+                ( "encoder", DB8E_ENCODER ),
                 ( "header", '"Ratchet shift"' ),
                 ( "color", 0.8 ),
                 ( "discrete", 15 ), # -7 ... 7
@@ -4864,7 +4868,7 @@ def track_arpeggiator(track):
         ], "Select encoder if track %d is selected, arp is on and control is not held" % track)
 
         patch += circuit("encoder", [
-            ( "encoder", 1 ),
+            ( "encoder", DB8E_ENCODER ),
             ( "select", "_T%d_ENC_3_SELECTED" % track ),
             ( "header", '"Arp base pitch"' ),
             ( "color", 0.2 ),
@@ -4880,7 +4884,7 @@ def track_arpeggiator(track):
         ], "Select encoder if track %d is selected, arp is on and control is held" % track)
 
         patch += circuit("encoder", [
-            ( "encoder", 1 ),
+            ( "encoder", DB8E_ENCODER ),
             ( "select", "_T%d_ENC_4_SELECTED" % track ),
             ( "header", '"Arp pitch range"' ),
             ( "color", 0.4 ),
